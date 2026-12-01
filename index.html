@@ -1312,7 +1312,7 @@ function analiseGeralParagrafos(data, pk, serLabel, periodoTxt){
     ? `O desempenho oscilou ao longo do período: o melhor mês foi ${mesLbl(bi)} (${fmt(sal[bi])}) e o mais fraco foi ${mesLbl(wi)} (${fmt(sal[wi])}). Os primeiros ${k} ${k===1?'mês':'meses'} responderam por ${fmt(primeiros)} posto${plural(primeiros)}, ante ${fmt(restante)} posto${plural(restante)} no restante do período.`
     : `No mês analisado, o saldo foi de ${fmt(totSal)} posto${plural(totSal)}, com estoque de ${fmtN(lastEst)} trabalhadores.`;
   let p3=`Entre os grupamentos, o maior saldo veio de ${top.nome} (${fmt(top.ts)}) e a maior retração de ${bot.nome} (${fmt(bot.ts)}).${compTxt}`;
-  if(bot.ts<0) p3+=` A ${bot.nome.replace(/^Fabricação de /i,'').toLowerCase()} é o principal ponto de atenção do período.`;
+  if(bot.ts<0) p3+=` ${bot.nome.replace(/^Fabricação de /i,'')} é o principal ponto de atenção do período.`;
   return [p1,p2,p3];
 }
 
