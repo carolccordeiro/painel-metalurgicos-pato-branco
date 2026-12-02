@@ -752,6 +752,15 @@
     .hm-cell { min-height: 30px; font-size: 9px; }
   }
 
+  /* Nota Técnica no painel */
+  .nota-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px 44px; }
+  .nota-item{ }
+  .nota-h{ font-family:var(--mono); font-size:12px; letter-spacing:1.2px;
+    text-transform:uppercase; color:var(--wine-mid); margin-bottom:6px; }
+  .nota-p{ font-size:15px; line-height:1.62; color:var(--ink2); margin:0; }
+  .nota-p b{ color:var(--ink); font-weight:600; }
+  @media(max-width:760px){ .nota-grid{ grid-template-columns:1fr; } }
+
   /* ===== SLIDES DO RELATÓRIO (exportação PDF em HTML) ===== */
   #deckRoot{ position:fixed; left:-30000px; top:0; z-index:-1; }
   .slide{ width:1280px; height:720px; background:#1A1A1A; color:#F7F6F3;
@@ -809,6 +818,13 @@
   .s-two.wtab{ grid-template-columns:1fr 1.05fr; }
   .s-num-row{ display:flex; align-items:flex-end; gap:22px; margin:2px 0 16px; }
   .s-num-row .lbl{ font-size:16px; color:rgba(247,246,243,0.55); padding-bottom:16px; }
+  .slide .nt-sec{ margin-top:22px; }
+  .slide .nt-sec:first-of-type{ margin-top:4px; }
+  .slide .nt-h{ font-family:var(--mono); font-size:13px; letter-spacing:1px;
+    text-transform:uppercase; color:#C24632; }
+  .slide .nt-p{ font-size:16px; line-height:1.55; margin-top:7px;
+    color:rgba(247,246,243,0.82); max-width:1070px; }
+  .slide .nt-p b{ color:#F7F6F3; font-weight:600; }
 </style>
 </head>
 <body>
@@ -955,6 +971,15 @@
   <section class="analises-section">
     <h2 class="section-h">Análise por Setor</h2>
     <div class="analises-grid" id="analisesGrid"></div>
+  </section>
+
+  <section class="nota-section" style="margin-bottom:36px">
+    <h2 class="section-h">Nota Técnica</h2>
+    <div class="card full">
+      <h3>Leitura analítica do período e do último mês</h3>
+      <p class="card-sub">Enquadramento, trajetória, comparação entre anos, composição setorial e detalhamento mensal. Atualiza conforme os filtros e acompanha o relatório em PDF.</p>
+      <div id="notaTecnicaBox" class="nota-grid" style="margin-top:14px"></div>
+    </div>
   </section>
 
   <section class="data-section">
@@ -1292,6 +1317,16 @@ function render(){
     return `<tr><td>${r.mes}/${r.ano}</td><td>${fmtN(r['adm_'+pk])}</td><td>${fmtN(r['des_'+pk])}</td><td class="${s>=0?'pos':'neg'}">${fmt(s)}</td><td>${fmtN(r['est_'+pk])}</td></tr>`;
   }).join('')}</tbody>`;
   tableEl.innerHTML = head + body;
+
+  // Nota Técnica (mesma lógica usada no relatório em PDF)
+  try{
+    const _c = _deckCtx();
+    const box = document.getElementById('notaTecnicaBox');
+    if(_c && box){
+      box.innerHTML = notaTecnicaSecoes(_c).map(x=>
+        `<div class="nota-item"><div class="nota-h">${x.h}</div><p class="nota-p">${x.p}</p></div>`).join('');
+    }
+  }catch(err){ console.warn('nota técnica:', err); }
 }
 
 function mkChart(id,type,data,options){
@@ -1447,6 +1482,94 @@ function analiseGeralParagrafos(data, pk, serLabel, periodoTxt){
   return [p1,p2,p3];
 }
 
+// Nota Técnica aprofundada: enquadramento, trajetória, comparação interanual,
+// composição setorial, detalhamento do último mês e leitura técnica.
+// Totalmente dinâmica (recalcula conforme os filtros). Sem citar fonte ou método.
+function notaTecnicaSecoes(c){
+  const { data, pk, serLabel, ano, tituloPeriodo, totAdm, totDes, totSal,
+          firstEst, lastEst, saldoPos, sal, bi, wi, setores, prev } = c;
+  const n = data.length;
+  const plural=v=>Math.abs(v)!==1?'s':'';
+  const pabs=v=>(Math.abs(v*100).toFixed(1).replace('.',',')+'%');
+  const psig=v=>((v>=0?'+':'-')+Math.abs(v*100).toFixed(1).replace('.',',')+'%');
+  const vv=(cur,pr)=> pr===0?0:(cur-pr)/Math.abs(pr);
+  const mesLbl=i=>`${data[i].mes.toLowerCase()}/${data[i].ano.slice(2)}`;
+  const nmShort=s=>s.replace(/^Fabricação de /i,'').replace(/,?\s*Exceto.*$/i,'');
+  const secs=[];
+
+  // 1. Enquadramento do período
+  const dEst=lastEst-firstEst, vEst=vv(lastEst,firstEst);
+  const rot = totAdm>0 ? totDes/totAdm : 0;
+  const rotTxt = rot>=1 ? 'os desligamentos superaram as admissões, movimento que pressiona o nível de emprego'
+    : rot>=0.9 ? 'admissões e desligamentos ficaram próximos, com leve vantagem das contratações'
+    : 'as admissões superaram com folga os desligamentos, sustentando a geração de postos';
+  secs.push({h:'1. Enquadramento do período', p:
+    `No intervalo analisado (${tituloPeriodo}), a série ${serLabel} registrou saldo líquido de <b>${fmt(totSal)} posto${plural(totSal)}</b> de trabalho formal, resultado de ${fmtN(totAdm)} admissões frente a ${fmtN(totDes)} desligamentos. O estoque de empregos ${dEst>=0?'avançou':'recuou'} de ${fmtN(firstEst)} para ${fmtN(lastEst)} trabalhadores (${fmt(dEst)}, ${psig(vEst)}). Dos ${n} ${n===1?'mês':'meses'} observados, ${saldoPos} fecharam no campo positivo e ${n-saldoPos} no negativo. Para cada 100 contratações houve cerca de ${Math.round(rot*100)} desligamentos: ${rotTxt}.`});
+
+  // 2. Trajetória ao longo do período
+  const k=Math.min(3,n);
+  const primeiros=sal.slice(0,k).reduce((a,b)=>a+b,0);
+  const restante=totSal-primeiros;
+  const prim3=sal.slice(0,3).reduce((a,b)=>a+b,0);
+  const ult3=sal.slice(-3).reduce((a,b)=>a+b,0);
+  const tend = n<3 ? 'um intervalo curto para firmar tendência'
+    : ult3>prim3 ? 'ganho de fôlego na reta final do período'
+    : ult3<prim3 ? 'perda de ritmo no fechamento do período'
+    : 'ritmo relativamente estável ao longo do período';
+  let p2 = n>=2
+    ? `A trajetória dentro do período não foi uniforme. O melhor mês foi ${mesLbl(bi)}, com ${fmt(sal[bi])} posto${plural(sal[bi])}, e o mais fraco foi ${mesLbl(wi)}, com ${fmt(sal[wi])}. Os primeiros ${k} ${k===1?'mês':'meses'} responderam por ${fmt(primeiros)} posto${plural(primeiros)}, ante ${fmt(restante)} no restante, o que configura ${tend}.`
+    : `Por se tratar de um único mês, a leitura concentra-se no resultado pontual de ${fmt(totSal)} posto${plural(totSal)}, com estoque de ${fmtN(lastEst)} trabalhadores ao fechamento.`;
+  if(n>=3 && ult3<0) p2 += ` O saldo somado dos três últimos meses é negativo (${fmt(ult3)}), sinal de atenção para a continuidade do ciclo.`;
+  secs.push({h:'2. Trajetória ao longo do período', p:p2});
+
+  // 3. Comparação interanual (mesmo intervalo de meses)
+  if(prev){
+    const pd=prev.data;
+    const pAdm=pd.reduce((x,r)=>x+r['adm_'+pk],0), pDes=pd.reduce((x,r)=>x+r['des_'+pk],0),
+          pSal=pd.reduce((x,r)=>x+r['sal_'+pk],0), pEst=pd[pd.length-1]['est_'+pk];
+    const dSal=totSal-pSal, dEst2=lastEst-pEst, vSal=vv(totSal,pSal), vAdm=vv(totAdm,pAdm), vDes=vv(totDes,pDes);
+    const leitura = (dSal>=0 && vDes<=0) ? 'um quadro mais aquecido que no ano anterior, com mais saldo e menos desligamentos'
+      : dSal>=0 ? 'saldo superior ao do ano anterior, ainda que com rotatividade maior'
+      : vDes>0 ? 'desempenho inferior ao do ano anterior, puxado pelo avanço dos desligamentos'
+      : 'saldo inferior ao do ano anterior, mesmo com desligamentos contidos';
+    secs.push({h:`3. Comparação com ${prev.ano} (mesmo intervalo de meses)`, p:
+      `Mantidos exatamente os mesmos meses, o saldo de ${ano} ${dSal>=0?'supera':'fica abaixo de'} ${prev.ano} em <b>${fmtN(Math.abs(dSal))} posto${plural(dSal)}</b> (${psig(vSal)}). As admissões ${vAdm>=0?'cresceram':'recuaram'} ${pabs(vAdm)} e os desligamentos ${vDes>=0?'subiram':'caíram'} ${pabs(vDes)}. Ao fim do intervalo, o estoque está ${fmt(dEst2)} (${psig(vv(lastEst,pEst))}) em relação ao mesmo ponto de ${prev.ano}. A leitura é de ${leitura}.`});
+  }
+
+  // 4. Composição setorial
+  const pos=setores.filter(s=>s.ts>0), neg=setores.filter(s=>s.ts<0);
+  const somaPos=pos.reduce((a,s)=>a+s.ts,0), somaNeg=neg.reduce((a,s)=>a+s.ts,0);
+  const top=setores[0], top2=setores[1], bot=setores[setores.length-1];
+  secs.push({h:'4. Composição setorial', p:
+    `O resultado concentra-se em poucos grupamentos. ${nmShort(top.nome)} liderou a geração de postos (${fmt(top.ts)})${(top2&&top2.ts>0)?`, seguido por ${nmShort(top2.nome)} (${fmt(top2.ts)})`:''}. ${pos.length} grupamento${plural(pos.length)} ${pos.length===1?'fechou':'fecharam'} o período no positivo, somando ${fmt(somaPos)} posto${plural(somaPos)}, enquanto ${neg.length} ${neg.length===1?'ficou':'ficaram'} no negativo, subtraindo ${fmt(somaNeg)}. ${bot.ts<0?`${nmShort(bot.nome)} é o principal ponto de atenção, com ${fmt(bot.ts)} no período.`:'Nenhum grupamento apresentou retração relevante no período.'}`});
+
+  // 5. Detalhamento do último mês fechado
+  const L=data[n-1];
+  const lAno=L.ano, lMes=L.mes, lIdx=MES_ORDEM.indexOf(lMes);
+  const a=L['adm_'+pk], de=L['des_'+pk], s=L['sal_'+pk], e=L['est_'+pk];
+  let prevM = lIdx>0 ? RAW.find(r=>r.ano===lAno && r.mes===MES_ORDEM[lIdx-1])
+                     : RAW.find(r=>r.ano===(parseInt(lAno)-1).toString() && r.mes==='Dezembro');
+  const yoyM = RAW.find(r=>r.ano===(parseInt(lAno)-1).toString() && r.mes===lMes);
+  const setMes = SETORES.map(x=>({nome:x.nome, s:(L.cats[x.key]?.s||0)})).sort((p,q)=>q.s-p.s);
+  const topMes=setMes[0], botMes=setMes[setMes.length-1];
+  let p5=`No último mês fechado (${lMes.toLowerCase()} de ${lAno}), a série ${serLabel} registrou saldo de <b>${fmt(s)} posto${plural(s)}</b>, com ${fmtN(a)} admissões e ${fmtN(de)} desligamentos, encerrando com estoque de ${fmtN(e)} trabalhadores.`;
+  if(prevM){ const ds=s-prevM['sal_'+pk]; p5+=` Ante ${prevM.mes.toLowerCase()} (${fmt(prevM['sal_'+pk])}), o saldo ${ds>=0?'melhorou':'piorou'} em ${fmtN(Math.abs(ds))} posto${plural(ds)}.`; }
+  if(yoyM){ const dy=s-yoyM['sal_'+pk]; p5+=` Na comparação com ${lMes.toLowerCase()} de ${yoyM.ano} (${fmt(yoyM['sal_'+pk])}), a diferença é de ${fmt(dy)} posto${plural(dy)}.`; }
+  p5+=` No recorte setorial do mês, o maior saldo veio de ${nmShort(topMes.nome)} (${fmt(topMes.s)}) e o menor de ${nmShort(botMes.nome)} (${fmt(botMes.s)}).`;
+  secs.push({h:`5. Detalhamento do último mês (${lMes.toLowerCase()}/${lAno.slice(2)})`, p:p5});
+
+  // 6. Leitura técnica e encaminhamento
+  const sinal = totSal>0?'expansão':totSal<0?'retração':'estabilidade';
+  let p6=`Em síntese, o período aponta para um cenário de <b>${sinal}</b> do emprego metalúrgico na base sindical, `;
+  p6 += totSal>0 ? `com o estoque encerrando acima do ponto de partida.` : totSal<0 ? `com o estoque encerrando abaixo do ponto de partida.` : `com o estoque praticamente estável.`;
+  if(prev){ const pSal=prev.data.reduce((x,r)=>x+r['sal_'+pk],0); p6 += ` A comparação com ${prev.ano} ${totSal>=pSal?'reforça':'relativiza'} esse quadro.`; }
+  if(bot.ts<0) p6 += ` Recomenda-se acompanhar de perto o grupamento de ${nmShort(bot.nome)} nos próximos meses.`;
+  p6 += ` O monitoramento mensal permanece essencial para antecipar inflexões no ritmo de contratações e preservar o poder de negociação da categoria.`;
+  secs.push({h:'6. Leitura técnica e encaminhamento', p:p6});
+
+  return secs;
+}
+
 function exportWord(){
   const data = getFiltered();
   if (!data.length) return;
@@ -1563,6 +1686,11 @@ function exportWord(){
   <div class="eyebrow">ANÁLISE DO PERÍODO</div>
   <h2>Leitura dos números</h2>
   ${analiseGeralParagrafos(data, pk, serLabel, periodoTxt).map(p=>`<p>${esc(p)}</p>`).join('')}
+
+  <br>
+  <div class="eyebrow">NOTA TÉCNICA</div>
+  <h2>Leitura analítica do período e do último mês</h2>
+  ${(()=>{ try{ const _c=_deckCtx(); return _c ? notaTecnicaSecoes(_c).map(x=>`<p style="margin:8pt 0 1pt;color:#A63424;font-weight:bold;font-size:9.5pt">${esc(x.h)}</p><p style="margin:0 0 4pt;line-height:1.45">${x.p}</p>`).join('') : ''; }catch(e){ return ''; } })()}
 
   <div class="eyebrow">DESTAQUES</div>
   <h2>Onde o emprego cresceu e onde recuou</h2>
@@ -1769,6 +1897,18 @@ function buildDeck(){
         </div>
       </div>
       <div class="s-diag"><b>Diagnóstico:</b> ${difTxt}</div>`);
+  }
+
+  // ---- NOTA TÉCNICA (aprofundada: período + mensal) ----
+  const ntSecs = notaTecnicaSecoes(c);
+  const perSlide = 2;
+  const ntPages = Math.ceil(ntSecs.length/perSlide);
+  for(let i=0;i<ntPages;i++){
+    const arr = ntSecs.slice(i*perSlide,(i+1)*perSlide);
+    push(`
+      <div class="s-eyebrow">Nota Técnica · ${serLabel}</div>
+      <div class="s-title" style="font-size:34px;">Nota técnica${ntPages>1?` · ${i+1} de ${ntPages}`:''}</div>
+      ${arr.map(x=>`<div class="nt-sec"><div class="nt-h">${x.h}</div><div class="nt-p">${x.p}</div></div>`).join('')}`);
   }
 
   // ---- GRÁFICOS ----
