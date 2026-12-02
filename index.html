@@ -14,6 +14,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.0/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 /* Fonte Aileron (design Norea) */
 @font-face{font-family:"Aileron";font-weight:300;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
@@ -740,6 +741,64 @@
     .logo-letter { font-size: 32px; }
     .hm-cell { min-height: 30px; font-size: 9px; }
   }
+
+  /* ===== SLIDES DO RELATÓRIO (exportação PDF em HTML) ===== */
+  #deckRoot{ position:fixed; left:-30000px; top:0; z-index:-1; }
+  .slide{ width:1280px; height:720px; background:#1A1A1A; color:#F7F6F3;
+    box-sizing:border-box; padding:68px 88px; position:relative; overflow:hidden;
+    font-family:var(--sans); }
+  .slide.light{ background:#F7F6F3; color:#1A1A1A; }
+  .slide .s-eyebrow{ font-family:var(--mono); font-size:15px; letter-spacing:3px;
+    text-transform:uppercase; color:#C24632; margin-bottom:16px; }
+  .slide.light .s-eyebrow{ color:#8a8178; }
+  .slide .s-title{ font-weight:600; font-size:40px; letter-spacing:-0.6px;
+    line-height:1.04; margin-bottom:26px; }
+  .slide .s-title.thin{ font-weight:300; font-size:76px; letter-spacing:-2px; }
+  .slide .s-accent{ color:#C24632; }
+  .slide.light .s-accent{ color:#A63424; }
+  .slide .s-foot{ position:absolute; left:88px; right:88px; bottom:38px;
+    display:flex; justify-content:space-between; font-family:var(--mono);
+    font-size:13px; color:rgba(247,246,243,0.45);
+    border-top:1px solid rgba(247,246,243,0.12); padding-top:14px; }
+  .slide.light .s-foot{ color:rgba(26,26,26,0.45); border-top:1px solid rgba(26,26,26,0.12); }
+  .stable{ width:100%; border-collapse:collapse; font-size:17px; }
+  .stable th,.stable td{ padding:8px 14px; text-align:right;
+    border-bottom:1px solid rgba(247,246,243,0.10); }
+  .slide.light .stable th,.slide.light .stable td{ border-bottom:1px solid rgba(26,26,26,0.10); }
+  .stable th{ font-family:var(--mono); font-size:12px; letter-spacing:1px;
+    text-transform:uppercase; color:rgba(247,246,243,0.55);
+    border-bottom:1px solid rgba(247,246,243,0.22); }
+  .stable td:first-child,.stable th:first-child{ text-align:left; }
+  .stable td.pos{ color:#8FB096; } .stable td.neg{ color:#C24632; }
+  .stable tr.tot td{ font-weight:600; border-top:1px solid rgba(247,246,243,0.22);
+    background:rgba(247,246,243,0.03); }
+  .s-bignum{ font-weight:300; font-size:116px; line-height:0.86;
+    letter-spacing:-4px; color:#C24632; }
+  .s-bignum.pos{ color:#8FB096; }
+  .s-say{ font-size:22px; font-weight:300; line-height:1.5;
+    color:rgba(247,246,243,0.82); max-width:520px; }
+  .s-say b{ color:#F7F6F3; font-weight:600; }
+  .s-tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:28px;
+    margin-top:38px; border-top:1px solid rgba(247,246,243,0.12); padding-top:24px; }
+  .s-tile .v{ font-weight:300; font-size:33px; letter-spacing:-1px; }
+  .s-tile .v.neg{ color:#C24632; }
+  .s-tile .l{ font-family:var(--mono); font-size:13px;
+    color:rgba(247,246,243,0.52); margin-top:10px; line-height:1.3; }
+  .s-para{ font-size:18px; line-height:1.55; color:rgba(247,246,243,0.80); margin-top:14px; }
+  .s-diag{ font-size:16px; line-height:1.5; color:rgba(247,246,243,0.80); margin-top:18px;
+    border-left:3px solid #A63424; padding:4px 0 4px 16px; }
+  .s-diag b{ color:#F7F6F3; }
+  .s-chartbox{ padding:0; }
+  .s-chartbox .c-lbl{ font-family:var(--mono); font-size:13px; letter-spacing:1px;
+    text-transform:uppercase; color:rgba(247,246,243,0.52); margin-bottom:8px; }
+  .s-chartbox img{ width:100%; display:block; max-height:452px;
+    object-fit:contain; object-position:left center; }
+  .s-two .s-chartbox img{ max-height:430px; }
+  .stable.compact th,.stable.compact td{ padding:5px 12px; }
+  .s-two{ display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
+  .s-two.wtab{ grid-template-columns:1fr 1.05fr; }
+  .s-num-row{ display:flex; align-items:flex-end; gap:22px; margin:2px 0 16px; }
+  .s-num-row .lbl{ font-size:16px; color:rgba(247,246,243,0.55); padding-bottom:16px; }
 </style>
 </head>
 <body>
@@ -793,10 +852,12 @@
       </select>
     </div>
     <div class="control-group" id="grpMes" style="display:none">
-      <label>Mês</label>
-      <select id="selMes" onchange="render()">
-        <option value="todos">Todos os meses</option>
-      </select>
+      <label>De</label>
+      <select id="selMesIni" onchange="render()"></select>
+    </div>
+    <div class="control-group" id="grpMes2" style="display:none">
+      <label>Até</label>
+      <select id="selMesFim" onchange="render()"></select>
     </div>
   </div>
 
@@ -924,6 +985,8 @@
   </div>
 </footer>
 
+<div id="deckRoot" aria-hidden="true"></div>
+
 <script>
 let RAW = [];
 let SETORES = [];
@@ -937,23 +1000,48 @@ function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 function onAnoChange(){
   const ano = document.getElementById('selAno').value;
   const grp = document.getElementById('grpMes');
-  const sel = document.getElementById('selMes');
-  sel.innerHTML = '<option value="todos">Todos os meses</option>';
+  const grp2 = document.getElementById('grpMes2');
+  const ini = document.getElementById('selMesIni');
+  const fim = document.getElementById('selMesFim');
   if(ano !== 'todos'){
-    grp.style.display = 'flex';
-    (MESES[ano]||[]).forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; sel.appendChild(o); });
+    const meses = MESES[ano] || [];
+    const opts = meses.map(m=>`<option value="${m}">${m}</option>`).join('');
+    ini.innerHTML = opts; fim.innerHTML = opts;
+    if(meses.length){ ini.value = meses[0]; fim.value = meses[meses.length-1]; }
+    grp.style.display = 'flex'; grp2.style.display = 'flex';
   } else {
-    grp.style.display = 'none';
+    grp.style.display = 'none'; grp2.style.display = 'none';
   }
   render();
 }
 
 function getFiltered(){
   const ano = document.getElementById('selAno').value;
-  const mes = document.getElementById('selMes').value;
   let data = RAW;
-  if(ano!=='todos'){ data=data.filter(r=>r.ano===ano); if(mes!=='todos') data=data.filter(r=>r.mes===mes); }
+  if(ano!=='todos'){
+    data = data.filter(r=>r.ano===ano);
+    const ini = document.getElementById('selMesIni').value;
+    const fim = document.getElementById('selMesFim').value;
+    const iIni = MES_ORDEM.indexOf(ini), iFim = MES_ORDEM.indexOf(fim);
+    if(iIni>=0 && iFim>=0){
+      const a=Math.min(iIni,iFim), b=Math.max(iIni,iFim);
+      data = data.filter(r=>{ const i=MES_ORDEM.indexOf(r.mes); return i>=a && i<=b; });
+    }
+  }
   return data;
+}
+
+// Dados do mesmo intervalo de meses do ano anterior (para comparação entre anos).
+// Retorna null quando não há ano específico selecionado ou não há dados do ano anterior.
+function getFilteredAnoAnterior(){
+  const ano = document.getElementById('selAno').value;
+  if(ano==='todos') return null;
+  const yPrev = (parseInt(ano)-1).toString();
+  const atual = getFiltered();
+  const meses = atual.map(r=>r.mes);
+  const prev = RAW.filter(r=>r.ano===yPrev && meses.includes(r.mes))
+                  .sort((x,z)=>MES_ORDEM.indexOf(x.mes)-MES_ORDEM.indexOf(z.mes));
+  return prev.length ? {ano:yPrev, data:prev} : null;
 }
 
 function render(){
@@ -962,7 +1050,7 @@ function render(){
   const ser = document.getElementById('selSerie').value;
   const pk = ser==='base'?'b': ser==='transf'?'t':'m';
   const ano = document.getElementById('selAno').value;
-  const mes = document.getElementById('selMes').value;
+  const mes = data.length===1 ? data[0].mes : 'todos';
 
   const first=data[0].m, last=data[data.length-1].m;
   const periodoTxt = first===last? first : first+' – '+last;
@@ -1122,8 +1210,11 @@ function render(){
     return`<div class="rank-item"><span class="rank-name" title="${r.nome}">${r.nome.replace(/^Fabricação de /i,'')}</span><div class="rank-bar-wrap"><div class="rank-bar" style="width:${p.toFixed(1)}%;background:${cor}"></div></div><span class="rank-val ${r.ts>=0?'pos':'neg'}">${fmt(r.ts)}</span></div>`;
   }).join('');
 
-  const pLabel = ano==='todos'? `no período completo (${data[0].m} a ${data[data.length-1].m})` :
-    (mes!=='todos'? `em ${mes.toLowerCase()} de ${ano}` : `no ano de ${ano}`);
+  const pLabel = ano==='todos'
+    ? `no período completo (${data[0].m} a ${data[data.length-1].m})`
+    : (data.length===1
+        ? `em ${data[0].mes.toLowerCase()} de ${ano}`
+        : `no período de ${data[0].mes.toLowerCase()} a ${data[data.length-1].mes.toLowerCase()} de ${ano}`);
 
   document.getElementById('analisesGrid').innerHTML=rankData.map(s=>{
     const tendVerb = s.ts>0?'saldo positivo':s.ts<0?'saldo negativo':'saldo neutro';
@@ -1325,13 +1416,14 @@ function exportWord(){
   const pk  = ser==='base'?'b': ser==='transf'?'t':'m';
   const serLabel = ser==='base'?'Base Sindicato':ser==='transf'?'Ind. Transformação':'Total Municípios';
   const anoSel = document.getElementById('selAno').value;
-  const mesSel = document.getElementById('selMes').value;
 
   const first = data[0].m, last = data[data.length-1].m;
-  const periodoTxt = first===last ? first : `${first} – ${last}`;
-  const pLabel = (anoSel!=='todos' && mesSel!=='todos') ? `em ${mesSel.toLowerCase()} de ${anoSel}`
-               : (anoSel!=='todos') ? `no ano de ${anoSel}`
-               : `no período de ${first} a ${last}`;
+  const periodoTxt = first===last ? first : `${first} a ${last}`;
+  const pLabel = (anoSel==='todos')
+    ? `no período de ${first} a ${last}`
+    : (data.length===1
+        ? `em ${data[0].mes.toLowerCase()} de ${anoSel}`
+        : `no período de ${data[0].mes.toLowerCase()} a ${data[data.length-1].mes.toLowerCase()} de ${anoSel}`);
 
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -1511,331 +1603,237 @@ const MUNICIPIOS_BASE = [
   "São Jorge D'Oeste", 'Verê', 'Vitorino'
 ];
 
-function exportPDF(){
+// ===================== RELATÓRIO EM SLIDES (deck Norea) =====================
+// Monta o relatório como slides HTML 1280x720 e exporta cada um como página,
+// via html2canvas + jsPDF. Assim nada quebra de uma página para outra e o
+// visual é o mesmo do painel (estética Norea). Nunca cita fonte nem método.
+
+function _deckCtx(){
   const data = getFiltered();
-  if (!data.length) return;
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({unit: 'mm', format: 'a4'});
-  const W = 210, H = 297, M = 15, RIGHT = W - M, CW = W - 2*M;
-
-  // Paleta Norea
-  const WINE=[166,52,36], WINE_MID=[194,70,50], INK=[26,25,23], PAPER=[247,246,243],
-        INK2=[63,61,56], INK3=[107,104,96], MUTED=[156,154,148], WHITE=[255,255,255],
-        POS=[92,122,98], LINE=[216,210,196], DARKLINE=[47,44,40], DARKMUT=[168,163,154],
-        TINT=[244,230,227];
-
-  // Contexto série / período
+  if(!data.length) return null;
   const ser = document.getElementById('selSerie').value;
   const pk  = ser==='base'?'b': ser==='transf'?'t':'m';
   const serLabel = ser==='base'?'Base Sindicato Metalúrgicos': ser==='transf'?'Indústria de Transformação':'Total dos Municípios';
-  const anoSel = document.getElementById('selAno').value;
-  const first = data[0].m, last = data[data.length-1].m;
+  const ano = document.getElementById('selAno').value;
+  const first=data[0].m, last=data[data.length-1].m;
   const periodoTxt = first===last ? first : `${first} a ${last}`;
-  const pLabel = (anoSel!=='todos') ? `em ${anoSel}` : `no período`;
-
-  // Agregados série
+  const tituloPeriodo = ano==='todos' ? 'Série histórica'
+    : (data.length===1 ? `${data[0].mes} de ${ano}`
+       : `${data[0].mes} a ${data[data.length-1].mes} de ${ano}`);
   const adm=data.map(r=>r['adm_'+pk]), des=data.map(r=>r['des_'+pk]), sal=data.map(r=>r['sal_'+pk]), est=data.map(r=>r['est_'+pk]);
   const totAdm=adm.reduce((a,b)=>a+b,0), totDes=des.reduce((a,b)=>a+b,0), totSal=sal.reduce((a,b)=>a+b,0);
   const firstEst=est[0]||0, lastEst=est[est.length-1]||0, saldoPos=sal.filter(v=>v>0).length;
-  let bestIdx=0, worstIdx=0; sal.forEach((v,i)=>{ if(v>sal[bestIdx])bestIdx=i; if(v<sal[worstIdx])worstIdx=i; });
-
-  // Setores agregados no período, ordenados por saldo
+  let bi=0,wi=0; sal.forEach((v,i)=>{ if(v>sal[bi])bi=i; if(v<sal[wi])wi=i; });
   const setores = SETORES.map(s=>{
     const ta=data.reduce((a,r)=>a+(r.cats[s.key]?.a||0),0);
     const td=data.reduce((a,r)=>a+(r.cats[s.key]?.d||0),0);
     const ts=data.reduce((a,r)=>a+(r.cats[s.key]?.s||0),0);
     const le=data[data.length-1]?.cats[s.key]?.e||0;
-    const desc=SETORES.find(x=>x.key===s.key)?.desc||'';
-    return {...s, ta, td, ts, le, desc};
+    return {...s, ta, td, ts, le};
   }).sort((a,b)=>b.ts-a.ts);
-  const topSetor=setores[0], botSetor=setores[setores.length-1];
+  const prev = getFilteredAnoAnterior();
+  const grab = id => { const c=document.getElementById(id); try{ return (c&&c.width)?c.toDataURL('image/png',1.0):null; }catch(e){ return null; } };
+  return { data, ser, pk, serLabel, ano, first, last, periodoTxt, tituloPeriodo,
+    adm, des, sal, est, totAdm, totDes, totSal, firstEst, lastEst, saldoPos, bi, wi,
+    setores, topSetor:setores[0], botSetor:setores[setores.length-1], prev,
+    g:{admdes:grab('cAdmDes'), saldo:grab('cSaldo'), estoque:grab('cEstoque'), yoy:grab('cYoY')} };
+}
 
-  // Comparativo com ano anterior (quando um ano específico está selecionado)
-  let comp=null;
-  if(anoSel!=='todos'){
-    const yPrev=(parseInt(anoSel)-1).toString();
-    const mesesSel=data.map(r=>r.mes);
-    let prev=RAW.filter(r=>r.ano===yPrev && mesesSel.includes(r.mes));
-    prev.sort((a,b)=>MES_ORDEM.indexOf(a.mes)-MES_ORDEM.indexOf(b.mes));
-    if(prev.length){
-      const pAdm=prev.reduce((a,r)=>a+r['adm_'+pk],0), pDes=prev.reduce((a,r)=>a+r['des_'+pk],0),
-            pSal=prev.reduce((a,r)=>a+r['sal_'+pk],0), pEst=prev[prev.length-1]['est_'+pk];
-      const vpct=(c,p)=> p===0?0:(c-p)/Math.abs(p);
-      comp={yPrev, yCur:anoSel, pAdm,pDes,pSal,pEst, cAdm:totAdm,cDes:totDes,cSal:totSal,cEst:lastEst,
-            dSal:totSal-pSal, dEst:lastEst-pEst, vAdm:vpct(totAdm,pAdm), vDes:vpct(totDes,pDes)};
-    }
+function buildDeck(){
+  const c = _deckCtx(); if(!c) return [];
+  const { data, pk, serLabel, ano, periodoTxt, tituloPeriodo, totAdm, totDes, totSal,
+    firstEst, lastEst, saldoPos, sal, bi, wi, setores, topSetor, botSetor, prev, g } = c;
+  const slides=[];
+  const push=(body,opts={})=>slides.push({cls:opts.light?'light':'', body, noFoot:!!opts.noFoot});
+  const mesLbl=i=>`${data[i].mes.toLowerCase()}/${data[i].ano.slice(2)}`;
+  const plural=v=>Math.abs(v)!==1?'s':'';
+  const pabs=v=>((v*100).toFixed(1).replace('.',',')+'%');
+  const psig=v=>((v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%');
+  const colSald=v=>v>0?'pos':v<0?'neg':'';
+
+  // ---- CAPA ----
+  push(`
+    <div class="s-eyebrow">Sindicato dos Metalúrgicos de Pato Branco</div>
+    <div style="position:absolute;left:88px;top:286px;right:88px;">
+      <div class="s-title thin">Relatório de <span class="s-accent">Análise</span></div>
+      <div style="font-size:30px;font-weight:300;color:rgba(247,246,243,0.62);margin-top:14px;">${tituloPeriodo}</div>
+      <div style="font-family:var(--mono);font-size:16px;letter-spacing:1px;color:rgba(247,246,243,0.5);margin-top:24px;">${serLabel}</div>
+    </div>
+    <div style="position:absolute;left:88px;right:88px;bottom:84px;border-top:1px solid rgba(247,246,243,0.14);padding-top:18px;">
+      <div style="font-weight:600;font-size:18px;">Centro de Assessoria Econômica</div>
+      <div style="font-size:14px;color:rgba(247,246,243,0.55);margin-top:4px;">Cid Cordeiro Silva (Economista) · Carolina Cordeiro Silva (Soluções em IA) · Macroanalysis</div>
+    </div>`, {noFoot:true});
+
+  // ---- RESUMO: 3 séries ----
+  const sumSerie=(k)=>({
+    a:data.reduce((x,r)=>x+r['adm_'+k],0), d:data.reduce((x,r)=>x+r['des_'+k],0),
+    s:data.reduce((x,r)=>x+r['sal_'+k],0), e:data[data.length-1]['est_'+k]});
+  const sb=sumSerie('b'), st=sumSerie('t'), sm=sumSerie('m');
+  const rowSerie=(nome,o)=>`<tr><td>${nome}</td><td>${fmtN(o.a)}</td><td>${fmtN(o.d)}</td><td class="${colSald(o.s)}">${fmt(o.s)}</td><td>${fmtN(o.e)}</td></tr>`;
+  push(`
+    <div class="s-eyebrow">Resumo · ${periodoTxt}</div>
+    <div class="s-title">As três séries no período</div>
+    <table class="stable" style="font-size:19px;">
+      <tr><th>Série</th><th>Admissões</th><th>Desligamentos</th><th>Saldo</th><th>Estoque (fim)</th></tr>
+      ${rowSerie('Base Sindicato Metalúrgicos',sb)}
+      ${rowSerie('Indústria de Transformação',st)}
+      ${rowSerie('Total dos Municípios',sm)}
+    </table>
+    <div class="s-diag"><b>Diagnóstico:</b> a base metalúrgica fechou o período com ${fmt(sb.s)} posto${plural(sb.s)} de saldo, dentro de uma indústria de transformação regional com ${fmt(st.s)} e de um total de ${fmt(sm.s)} nos 28 municípios. A base responde por boa parte do emprego industrial da categoria.</div>`);
+
+  // ---- ANÁLISE GERAL: número + tiles ----
+  push(`
+    <div class="s-eyebrow">Análise geral · ${serLabel}</div>
+    <div class="s-title">Saldo do período</div>
+    <div class="s-num-row">
+      <div class="s-bignum ${totSal>=0?'pos':''}">${fmt(totSal)}</div>
+      <div class="s-say">postos de trabalho no saldo do período, resultado de <b>${fmtN(totAdm)}</b> admissões e <b>${fmtN(totDes)}</b> desligamentos.</div>
+    </div>
+    <div class="s-tiles">
+      <div class="s-tile"><div class="v">${fmtN(firstEst)} → ${fmtN(lastEst)}</div><div class="l">Estoque no período</div></div>
+      <div class="s-tile"><div class="v">${saldoPos} de ${data.length}</div><div class="l">Meses com saldo positivo</div></div>
+      <div class="s-tile"><div class="v">${fmt(sal[bi])}</div><div class="l">Melhor mês · ${mesLbl(bi)}</div></div>
+      <div class="s-tile"><div class="v ${sal[wi]<0?'neg':''}">${fmt(sal[wi])}</div><div class="l">Pior mês · ${mesLbl(wi)}</div></div>
+    </div>`);
+
+  // ---- LEITURA DOS NÚMEROS (narrativa) ----
+  push(`
+    <div class="s-eyebrow">Análise do período</div>
+    <div class="s-title">Leitura dos números</div>
+    ${analiseGeralParagrafos(data, pk, serLabel, periodoTxt).map(p=>`<div class="s-para">${p}</div>`).join('')}`);
+
+  // ---- COMPARATIVO ENTRE ANOS ----
+  if(prev){
+    const pd=prev.data;
+    const pAdm=pd.reduce((x,r)=>x+r['adm_'+pk],0), pDes=pd.reduce((x,r)=>x+r['des_'+pk],0),
+          pSal=pd.reduce((x,r)=>x+r['sal_'+pk],0), pEst=pd[pd.length-1]['est_'+pk];
+    const vv=(cur,pr)=> pr===0?0:(cur-pr)/Math.abs(pr);
+    const dSal=totSal-pSal, dEst=lastEst-pEst, vSal=vv(totSal,pSal), vAdm=vv(totAdm,pAdm), vDes=vv(totDes,pDes);
+    const difTxt = dSal>=0
+      ? `O saldo do período superou ${prev.ano} em ${fmtN(Math.abs(dSal))} posto${plural(dSal)}.`
+      : `O saldo ficou ${fmtN(Math.abs(dSal))} posto${plural(dSal)} abaixo de ${prev.ano}. As demissões ${vDes>=0?'cresceram':'recuaram'} ${pabs(Math.abs(vDes))} e as contratações ${vAdm>=0?'subiram':'caíram'} ${pabs(Math.abs(vAdm))}.`;
+    push(`
+      <div class="s-eyebrow">Comparativo ${prev.ano} x ${ano} · mesmos meses</div>
+      <div class="s-title">${serLabel}</div>
+      <div class="s-two wtab" style="margin-top:8px;">
+        <table class="stable" style="font-size:19px;">
+          <tr><th>Métrica</th><th>${prev.ano}</th><th>${ano}</th><th>Variação</th></tr>
+          <tr><td>Admissões</td><td>${fmtN(pAdm)}</td><td>${fmtN(totAdm)}</td><td class="${colSald(vAdm)}">${psig(vAdm)}</td></tr>
+          <tr><td>Desligamentos</td><td>${fmtN(pDes)}</td><td>${fmtN(totDes)}</td><td class="${colSald(-vDes)}">${psig(vDes)}</td></tr>
+          <tr><td>Saldo acumulado</td><td>${fmt(pSal)}</td><td>${fmt(totSal)}</td><td class="${colSald(dSal)}">${fmt(dSal)} postos</td></tr>
+          <tr class="tot"><td>Estoque (fim)</td><td>${fmtN(pEst)}</td><td>${fmtN(lastEst)}</td><td class="${colSald(dEst)}">${fmt(dEst)} postos</td></tr>
+        </table>
+        <div>
+          <div class="s-bignum ${vSal>=0?'pos':''}" style="font-size:80px;letter-spacing:-3px;">${psig(vSal)}</div>
+          <div class="s-say" style="font-size:18px;margin-top:12px;max-width:430px;">na variação do saldo frente a ${prev.ano}, para o mesmo intervalo de meses.</div>
+        </div>
+      </div>
+      <div class="s-diag"><b>Diagnóstico:</b> ${difTxt}</div>`);
   }
 
-  // ---------- helpers de layout ----------
-  let y = 0;
-  function novaPagina(){ doc.addPage(); y = 30; }
-  function garantir(h){ if(y + h > 278){ novaPagina(); } }
-  function eyebrow(txt){
-    doc.setFont('courier','normal'); doc.setFontSize(8); doc.setTextColor(...WINE);
-    doc.text(txt.toUpperCase(), M, y); y += 6;
-  }
-  function tituloSecao(txt){
-    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.setTextColor(...INK);
-    doc.text(txt, M, y); y += 9;
-  }
-  function diagnostico(txt){
-    const label='Diagnóstico: ';
-    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...INK);
-    const lw=doc.getTextWidth(label);
-    const linhas=doc.splitTextToSize(txt, CW-lw);
-    garantir(linhas.length*3.6+4);
-    doc.text(label, M, y);
-    doc.setFont('helvetica','normal'); doc.setTextColor(...INK2);
-    doc.text(linhas[0], M+lw, y);
-    for(let i=1;i<linhas.length;i++){ y+=3.6; doc.text(linhas[i], M, y); }
-    y += 6;
-  }
-  function paragrafo(txt, cor=INK2, size=8.5){
-    doc.setFont('helvetica','normal'); doc.setFontSize(size); doc.setTextColor(...cor);
-    const linhas=doc.splitTextToSize(txt, CW);
-    garantir(linhas.length*3.8+3);
-    doc.text(linhas, M, y); y += linhas.length*3.8 + 4;
-  }
-  // tabela padrão (cabeçalho escuro, negativos terracota)
-  function tabela(head, body, opts={}){
-    doc.autoTable({
-      startY: y,
-      head: [head], body,
-      theme: 'grid',
-      styles: {font:'helvetica', fontSize:7.2, cellPadding:1.6, lineColor:LINE, lineWidth:0.1, textColor:INK},
-      headStyles: {fillColor:INK, textColor:WHITE, fontStyle:'bold', halign:'right', fontSize:7},
-      alternateRowStyles: {fillColor:[250,249,246]},
-      columnStyles: Object.assign({0:{halign:'left', cellWidth: opts.c0||72, textColor:INK}}, opts.columnStyles||{}),
-      margin: {left:M, right:M, top:30},
-      didParseCell: (d)=>{
-        if(d.section==='head' && d.column.index===0) d.cell.styles.halign='left';
-        if(d.section==='body' && typeof d.cell.raw==='string'){
-          const t=d.cell.raw;
-          if(opts.colorCols && opts.colorCols.includes(d.column.index)){
-            if(t.startsWith('+') && t!=='+0' && t!=='+0,00%') d.cell.styles.textColor=POS;
-            else if(t.startsWith('-')) d.cell.styles.textColor=WINE;
-          }
-        }
-        if(opts.boldRows && d.section==='body' && opts.boldRows.includes(d.row.index)){
-          d.cell.styles.fontStyle='bold';
-          if(opts.tintRows && opts.tintRows.includes(d.row.index)) d.cell.styles.fillColor=TINT;
-        }
-      }
-    });
-    y = doc.lastAutoTable.finalY + 6;
-  }
+  // ---- GRÁFICOS ----
+  const chartImg=(src,alt)=> src?`<img src="${src}" alt="${alt}">`:`<div style="color:rgba(247,246,243,0.4);font-size:14px;padding:40px 0;">gráfico indisponível</div>`;
+  if(g.admdes) push(`
+    <div class="s-eyebrow">Panorama gráfico · ${serLabel}</div>
+    <div class="s-title">Admissões e desligamentos, mês a mês</div>
+    <div class="s-chartbox" style="margin-top:10px;">${chartImg(g.admdes,'Admitidos vs desligados')}</div>`);
+  if(g.saldo || g.estoque) push(`
+    <div class="s-eyebrow">Panorama gráfico · ${serLabel}</div>
+    <div class="s-title">Saldo mensal e estoque de empregos</div>
+    <div class="s-two" style="margin-top:10px;">
+      <div class="s-chartbox"><div class="c-lbl">Saldo mensal</div>${chartImg(g.saldo,'Saldo mensal')}</div>
+      <div class="s-chartbox"><div class="c-lbl">Estoque de empregos</div>${chartImg(g.estoque,'Estoque')}</div>
+    </div>`);
+  if(g.yoy) push(`
+    <div class="s-eyebrow">Panorama gráfico · comparação entre anos</div>
+    <div class="s-title">Saldo mensal, ano a ano</div>
+    <div class="s-chartbox" style="margin-top:10px;">${chartImg(g.yoy,'Saldo entre anos')}</div>`);
 
-  // captura um gráfico do painel e insere como painel escuro no PDF
-  function addGrafico(canvasId, titulo){
-    const cv=document.getElementById(canvasId);
-    if(!cv || !cv.width) return;
-    let img; try{ img=cv.toDataURL('image/png',1.0); }catch(e){ return; }
-    const imgW=CW-10, imgH=imgW*(cv.height/cv.width), panelH=imgH+14;
-    garantir(panelH+2);
-    doc.setFillColor(...INK); doc.rect(M, y, CW, panelH, 'F');
-    doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.setTextColor(...DARKMUT);
-    doc.text(titulo.toUpperCase(), M+5, y+7);
-    doc.addImage(img, 'PNG', M+5, y+9, imgW, imgH);
-    y += panelH + 6;
-  }
-
-  // ====================== CAPA (escura) ======================
-  doc.setFillColor(...INK); doc.rect(0,0,W,H,'F');
-  doc.setFont('courier','normal'); doc.setFontSize(9); doc.setTextColor(...DARKMUT);
-  doc.text('SINDICATO DOS METALÚRGICOS DE PATO BRANCO', M, 44);
-  doc.setFont('helvetica','normal'); doc.setFontSize(42); doc.setTextColor(...WHITE);
-  doc.text('Relatório de Análise', M, 128);
-  doc.setFontSize(30); doc.setTextColor(...WINE_MID);
-  doc.text(anoSel!=='todos' ? anoSel : 'Série histórica', M, 144);
-  doc.setFont('helvetica','normal'); doc.setFontSize(13); doc.setTextColor(...DARKMUT);
-  doc.text(`${serLabel} · ${periodoTxt}`, M, 158);
-  doc.setDrawColor(...DARKLINE); doc.setLineWidth(0.3); doc.line(M, 250, RIGHT, 250);
-  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...WHITE);
-  doc.text('Centro de Assessoria Econômica', M, 261);
-  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...DARKMUT);
-  doc.text('Cid Cordeiro Silva (Economista) · Carolina Cordeiro Silva (Soluções em IA) · Macroanalysis', M, 268);
-
-  // ====================== RESUMO ======================
-  novaPagina();
-  eyebrow('Resumo · '+periodoTxt);
-  tituloSecao('As três séries no período');
-  tabela(
-    ['Série','Admissões','Desligamentos','Saldo','Estoque (fim)'],
-    [
-      ['Base Sindicato Metalúrgicos', fmtN(data.reduce((a,r)=>a+r.adm_b,0)), fmtN(data.reduce((a,r)=>a+r.des_b,0)), fmt(data.reduce((a,r)=>a+r.sal_b,0)), fmtN(data[data.length-1].est_b)],
-      ['Indústria de Transformação', fmtN(data.reduce((a,r)=>a+r.adm_t,0)), fmtN(data.reduce((a,r)=>a+r.des_t,0)), fmt(data.reduce((a,r)=>a+r.sal_t,0)), fmtN(data[data.length-1].est_t)],
-      ['Total dos Municípios', fmtN(data.reduce((a,r)=>a+r.adm_m,0)), fmtN(data.reduce((a,r)=>a+r.des_m,0)), fmt(data.reduce((a,r)=>a+r.sal_m,0)), fmtN(data[data.length-1].est_m)],
-    ],
-    {c0:66, columnStyles:{1:{halign:'right',cellWidth:30},2:{halign:'right',cellWidth:34},3:{halign:'right',cellWidth:24,fontStyle:'bold'},4:{halign:'right',cellWidth:30}}, colorCols:[3]}
-  );
-  diagnostico(`A série ${serLabel} fechou o período com saldo de ${fmt(totSal)} posto${Math.abs(totSal)!==1?'s':''}, resultado de ${fmtN(totAdm)} admissões e ${fmtN(totDes)} desligamentos. O estoque foi de ${fmtN(firstEst)} para ${fmtN(lastEst)} trabalhadores, com ${saldoPos} de ${data.length} ${data.length===1?'mês':'meses'} em saldo positivo.`);
-
-  // Destaques (stat tiles)
-  garantir(26);
-  const tiles=[
-    ['Melhor mês', `${fmt(sal[bestIdx])}`, `${data[bestIdx].mes.toLowerCase()}/${data[bestIdx].ano.slice(2)}`],
-    ['Pior mês', `${fmt(sal[worstIdx])}`, `${data[worstIdx].mes.toLowerCase()}/${data[worstIdx].ano.slice(2)}`],
-    ['Setor destaque', `${fmt(topSetor.ts)}`, topSetor.nome.replace(/^Fabricação de /i,'').slice(0,26)],
-    ['Maior retração', `${fmt(botSetor.ts)}`, botSetor.nome.replace(/^Fabricação de /i,'').slice(0,26)],
-  ];
-  const tw=(CW-3*4)/4;
-  tiles.forEach((t,i)=>{
-    const x=M+i*(tw+4);
-    doc.setFont('courier','normal'); doc.setFontSize(7); doc.setTextColor(...INK3);
-    doc.text(t[0].toUpperCase(), x, y);
-    doc.setFont('helvetica','normal'); doc.setFontSize(20);
-    doc.setTextColor(...(t[1].startsWith('-')?WINE:INK));
-    doc.text(t[1], x, y+8);
-    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(...INK3);
-    doc.text(doc.splitTextToSize(t[2], tw), x, y+13);
-  });
-  y += 24;
-
-  // ====================== ANÁLISE DO PERÍODO (narrativa) ======================
-  garantir(46);
-  eyebrow('Análise do período');
-  tituloSecao('Leitura dos números');
-  analiseGeralParagrafos(data, pk, serLabel, periodoTxt).forEach(p=>paragrafo(p));
-
-  // ====================== COMPARATIVO ======================
-  if(comp){
-    garantir(60);
-    eyebrow(`Comparativo ${comp.yPrev} x ${comp.yCur}`);
-    tituloSecao(serLabel);
-    const pct=v=>((v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%');
-    tabela(
-      ['Métrica', comp.yPrev, comp.yCur, 'Variação'],
-      [
-        ['Admissões', fmtN(comp.pAdm), fmtN(comp.cAdm), pct(comp.vAdm)],
-        ['Desligamentos', fmtN(comp.pDes), fmtN(comp.cDes), pct(comp.vDes)],
-        ['Saldo acumulado', fmt(comp.pSal), fmt(comp.cSal), fmt(comp.dSal)+' postos'],
-        ['Estoque (fim)', fmtN(comp.pEst), fmtN(comp.cEst), fmt(comp.dEst)+' postos'],
-      ],
-      {c0:60, columnStyles:{1:{halign:'right',cellWidth:34},2:{halign:'right',cellWidth:34},3:{halign:'right',cellWidth:36}}, colorCols:[3]}
-    );
-    const difTxt = comp.dSal>=0
-      ? `O saldo do período superou ${comp.yPrev} em ${fmtN(Math.abs(comp.dSal))} postos.`
-      : `O saldo ficou ${fmtN(Math.abs(comp.dSal))} postos abaixo de ${comp.yPrev}. O estoque segue ${comp.dEst>=0?'acima':'abaixo'} do ano anterior (${fmt(comp.dEst)}) porque soma o acúmulo dos meses.`;
-    diagnostico(difTxt);
-  }
-
-  // ====================== EVOLUÇÃO MENSAL (série) ======================
-  garantir(40);
-  eyebrow('Evolução mensal');
-  tituloSecao(serLabel);
-  tabela(
-    ['Mês','Admissões','Desligamentos','Saldo','Estoque'],
-    data.map(r=>[`${r.mes}/${r.ano.slice(2)}`, fmtN(r['adm_'+pk]), fmtN(r['des_'+pk]), fmt(r['sal_'+pk]), fmtN(r['est_'+pk])])
-        .concat([['Acumulado', fmtN(totAdm), fmtN(totDes), fmt(totSal), fmtN(lastEst)]]),
-    {c0:40, columnStyles:{1:{halign:'right',cellWidth:38},2:{halign:'right',cellWidth:42},3:{halign:'right',cellWidth:30},4:{halign:'right',cellWidth:35}}, colorCols:[3], boldRows:[data.length], tintRows:[data.length]}
-  );
-
-  // ====================== PANORAMA GRÁFICO ======================
-  novaPagina();
-  eyebrow('Panorama gráfico · '+serLabel);
-  tituloSecao('Admissões, desligamentos, saldo e estoque');
-  y += 2;
-  addGrafico('cAdmDes','Admitidos vs Desligados · mês a mês');
-  addGrafico('cSaldo','Saldo mensal');
-  addGrafico('cEstoque','Estoque de empregos');
-  addGrafico('cYoY','Saldo mensal · comparativo entre anos');
-
-  // ====================== RELATÓRIO DETALHADO POR MÊS (só períodos de até ~1 ano) ======================
-  if(data.length<=13){
-    novaPagina();
-    eyebrow('Relatório detalhado por mês');
-    tituloSecao('Totais e os oito grupamentos');
-    y += 1;
-    data.forEach(r=>{
-      garantir(70);
-      doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...INK);
-      doc.text(`${r.mes} de ${r.ano}`, M, y); y += 5;
-      const body=[
-        ['Total dos Municípios', fmtN(r.adm_m), fmtN(r.des_m), fmt(r.sal_m), fmtN(r.est_m), fmtPct(variacaoPct(r.sal_m,r.est_m))],
-        ['Total da Indústria de Transformação', fmtN(r.adm_t), fmtN(r.des_t), fmt(r.sal_t), fmtN(r.est_t), fmtPct(variacaoPct(r.sal_t,r.est_t))],
-        ['Total Base Sindicato Metalúrgicos', fmtN(r.adm_b), fmtN(r.des_b), fmt(r.sal_b), fmtN(r.est_b), fmtPct(variacaoPct(r.sal_b,r.est_b))],
-      ];
-      for(const s of SETORES_RELATORIO){ const c=r.cats[s.key]||{a:0,d:0,s:0,e:0}; body.push([s.nome, fmtN(c.a), fmtN(c.d), fmt(c.s), fmtN(c.e), fmtPct(variacaoPct(c.s,c.e))]); }
-      tabela(
-        ['Descrição','Adm','Des','Saldo','Estoque','Var %'], body,
-        {c0:66, columnStyles:{1:{halign:'right',cellWidth:19},2:{halign:'right',cellWidth:22},3:{halign:'right',cellWidth:20},4:{halign:'right',cellWidth:24},5:{halign:'right',cellWidth:23}}, colorCols:[3,5], boldRows:[2], tintRows:[2]}
-      );
-    });
-  }
-
-  // ====================== ANÁLISE POR SETOR ======================
-  novaPagina();
-  eyebrow('Análise por setor');
-  tituloSecao('Os oito grupamentos, do maior ao menor saldo');
-  y += 1;
-  setores.forEach((s,idx)=>{
-    garantir(86);
-    doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.setTextColor(...WINE);
-    doc.text(`ANÁLISE POR SETOR · ${idx+1} DE ${setores.length}`, M, y); y += 5.5;
-    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...INK);
-    const nome=doc.splitTextToSize(s.nome, CW); doc.text(nome, M, y); y += nome.length*5 + 1;
-    // número grande
-    doc.setFont('helvetica','normal'); doc.setFontSize(24); doc.setTextColor(...(s.ts<0?WINE:INK));
-    doc.text(fmt(s.ts), M, y+5);
-    const nw=doc.getTextWidth(fmt(s.ts));
-    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...INK3);
-    doc.text('postos no período', M+nw+5, y+4);
-    y += 12;
-    // análise interpretativa (igual aos cards do painel) + descrição
+  // ---- ANÁLISE POR SETOR (1 por slide) ----
+  const curto = data.length<=13;
+  setores.forEach((s,i)=>{
     const tendVerb=s.ts>0?'saldo positivo':s.ts<0?'saldo negativo':'saldo neutro';
     const tendAdj=s.ts>0?'crescimento':s.ts<0?'retração':'estabilidade';
-    paragrafo(`O grupamento registrou ${tendVerb} de ${fmt(s.ts)} posto${Math.abs(s.ts)!==1?'s':''} no período, com ${fmtN(s.ta)} admissões e ${fmtN(s.td)} desligamentos, encerrando com estoque de ${fmtN(s.le)} trabalhadores (${tendAdj} no nível de emprego).`, INK, 8.5);
-    paragrafo(s.desc, INK3, 8);
-    // diagnóstico interpretativo do setor
-    const _serie=data.map(r=>r.cats[s.key]?.s||0);
-    const _pos=_serie.filter(v=>v>0).length;
-    const _ult3=_serie.slice(-3).reduce((a,b)=>a+b,0);
-    const _diag=`${_pos} de ${_serie.length} ${_serie.length===1?'mês':'meses'} com saldo positivo. ${s.ts>0?'Grupamento em expansão no período':s.ts<0?'Grupamento em retração no período':'Grupamento estável no período'}${_serie.length>=3 ? (_ult3<0?', com recuo nos últimos meses (ponto de atenção).':'.') : '.'}`;
-    diagnostico(_diag);
-    // tabela mensal do setor (só períodos de até ~1 ano; em períodos longos a tabela viraria dezenas de linhas)
-    if(data.length<=13)
-    tabela(
-      ['Mês','Admissões','Desligamentos','Saldo','Estoque'],
-      data.map(r=>{ const c=r.cats[s.key]||{a:0,d:0,s:0,e:0}; return [`${r.mes}/${r.ano.slice(2)}`, fmtN(c.a), fmtN(c.d), fmt(c.s), fmtN(c.e)]; })
-          .concat([['Acumulado', fmtN(s.ta), fmtN(s.td), fmt(s.ts), fmtN(s.le)]]),
-      {c0:40, columnStyles:{1:{halign:'right',cellWidth:38},2:{halign:'right',cellWidth:42},3:{halign:'right',cellWidth:30},4:{halign:'right',cellWidth:35}}, colorCols:[3], boldRows:[data.length], tintRows:[data.length]}
-    );
+    const serie=data.map(r=>r.cats[s.key]?.s||0);
+    const pos=serie.filter(v=>v>0).length, ult3=serie.slice(-3).reduce((a,b)=>a+b,0);
+    const diag=`${pos} de ${serie.length} ${serie.length===1?'mês':'meses'} com saldo positivo. ${s.ts>0?'Grupamento em expansão no período':s.ts<0?'Grupamento em retração no período':'Grupamento estável no período'}${serie.length>=3?(ult3<0?', com recuo nos últimos meses (ponto de atenção).':'.'):'.'}`;
+    let right;
+    if(curto){
+      const rows=data.map(r=>{const cc=r.cats[s.key]||{a:0,d:0,s:0,e:0}; return `<tr><td>${r.mes}/${r.ano.slice(2)}</td><td>${fmtN(cc.a)}</td><td>${fmtN(cc.d)}</td><td class="${colSald(cc.s)}">${fmt(cc.s)}</td><td>${fmtN(cc.e)}</td></tr>`;}).join('');
+      right=`<table class="stable compact" style="font-size:14px;">
+        <tr><th>Mês</th><th>Adm</th><th>Des</th><th>Saldo</th><th>Estoque</th></tr>
+        ${rows}
+        <tr class="tot"><td>Acumulado</td><td>${fmtN(s.ta)}</td><td>${fmtN(s.td)}</td><td class="${colSald(s.ts)}">${fmt(s.ts)}</td><td>${fmtN(s.le)}</td></tr>
+      </table>`;
+    } else {
+      right=`<div class="s-para" style="font-size:16px;margin-top:0;">${s.desc}</div>`;
+    }
+    push(`
+      <div class="s-eyebrow">Análise por setor · ${i+1} de ${setores.length}</div>
+      <div class="s-title" style="font-size:30px;line-height:1.1;max-width:1050px;">${s.nome}</div>
+      <div class="s-two wtab" style="margin-top:12px;">
+        <div>
+          <div class="s-num-row"><div class="s-bignum ${s.ts>=0?'pos':''}" style="font-size:78px;letter-spacing:-3px;">${fmt(s.ts)}</div><div class="lbl">postos<br>no período</div></div>
+          <div class="s-para" style="font-size:16px;">O grupamento registrou <b>${tendVerb} de ${fmt(s.ts)} posto${plural(s.ts)}</b> no período, com ${fmtN(s.ta)} admissões e ${fmtN(s.td)} desligamentos, encerrando com estoque de <b>${fmtN(s.le)}</b> (${tendAdj}).</div>
+          ${curto?`<div class="s-para" style="font-size:14px;color:rgba(247,246,243,0.6);">${s.desc}</div>`:''}
+          <div class="s-diag" style="font-size:14px;">${diag}</div>
+        </div>
+        <div>${right}</div>
+      </div>`);
   });
 
-  // ====================== CONCLUSÃO ======================
-  garantir(60);
-  eyebrow('Síntese');
-  tituloSecao('O que os números mostram');
-  const pontos=[
-    `A série ${serLabel} fechou o período com ${fmt(totSal)} postos e estoque de ${fmtN(lastEst)}, com ${saldoPos} de ${data.length} ${data.length===1?'mês':'meses'} em saldo positivo.`,
-    comp ? `Frente a ${comp.yPrev}, o saldo ${comp.dSal>=0?'subiu':'caiu'} ${fmtN(Math.abs(comp.dSal))} postos; o estoque está ${fmtN(Math.abs(comp.dEst))} postos ${comp.dEst>=0?'acima':'abaixo'} do ano anterior.` : `O melhor mês foi ${data[bestIdx].mes.toLowerCase()}/${data[bestIdx].ano.slice(2)} (${fmt(sal[bestIdx])}) e o pior foi ${data[worstIdx].mes.toLowerCase()}/${data[worstIdx].ano.slice(2)} (${fmt(sal[worstIdx])}).`,
-    `Maior saldo entre os grupamentos: ${topSetor.nome} (${fmt(topSetor.ts)}). Maior retração: ${botSetor.nome} (${fmt(botSetor.ts)}).`,
-  ];
-  pontos.forEach((p,i)=>{
-    const linhas=doc.splitTextToSize(p, CW-8);
-    garantir(linhas.length*3.8+3);
-    doc.setFont('courier','normal'); doc.setFontSize(8); doc.setTextColor(...WINE);
-    doc.text(String(i+1).padStart(2,'0'), M, y);
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...INK);
-    doc.text(linhas, M+8, y); y += linhas.length*3.8 + 4;
-  });
+  // ---- SÍNTESE ----
+  const pontos=[];
+  pontos.push(`A série ${serLabel} fechou o período com ${fmt(totSal)} posto${plural(totSal)} e estoque de ${fmtN(lastEst)}, com ${saldoPos} de ${data.length} ${data.length===1?'mês':'meses'} em saldo positivo.`);
+  if(prev){ const pSal=prev.data.reduce((x,r)=>x+r['sal_'+pk],0); const d=totSal-pSal;
+    pontos.push(`Frente a ${prev.ano}, o saldo ${d>=0?'avançou':'recuou'} ${fmtN(Math.abs(d))} posto${plural(d)} no mesmo intervalo de meses.`); }
+  else { pontos.push(`O melhor mês foi ${mesLbl(bi)} (${fmt(sal[bi])}) e o mais fraco foi ${mesLbl(wi)} (${fmt(sal[wi])}).`); }
+  pontos.push(`Maior saldo entre os grupamentos: ${topSetor.nome} (${fmt(topSetor.ts)}). Maior retração: ${botSetor.nome} (${fmt(botSetor.ts)}).`);
+  push(`
+    <div class="s-eyebrow">Síntese</div>
+    <div class="s-title">O que os números mostram</div>
+    ${pontos.map((p,i)=>`<div style="display:flex;gap:22px;margin-top:22px;"><div style="font-family:var(--mono);color:#C24632;font-size:16px;padding-top:3px;">0${i+1}</div><div class="s-para" style="margin-top:0;max-width:980px;">${p}</div></div>`).join('')}`);
 
-  // ---------- rodapé em todas as páginas de conteúdo ----------
-  const nP = doc.internal.getNumberOfPages();
-  for(let i=2;i<=nP;i++){
-    doc.setPage(i);
-    doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, 285, RIGHT, 285);
-    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor(...MUTED);
-    doc.text(`Sindmetal Pato Branco · Relatório de Análise · ${periodoTxt}`, M, 289);
-    doc.text(`Página ${i}`, RIGHT, 289, {align:'right'});
-    // cabeçalho corrido discreto
-    doc.setFont('courier','bold'); doc.setFontSize(7); doc.setTextColor(...INK3);
-    doc.text('MACROANALYSIS', M, 14);
-    doc.setDrawColor(...WINE); doc.setLineWidth(0.4); doc.line(M, 17, M+22, 17);
+  return slides;
+}
+
+async function exportPDF(){
+  const btn=document.getElementById('btnPDF'); const txt=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='Gerando PDF...'; }
+  const root=document.getElementById('deckRoot');
+  try{
+    if(typeof html2canvas==='undefined'){ alert('Recurso de PDF ainda carregando, tente de novo em instantes.'); return; }
+    render();
+    try{ await document.fonts.ready; }catch(e){}
+    await new Promise(r=>setTimeout(r,300));
+    const slides=buildDeck();
+    if(!slides.length) return;
+    const n=slides.length;
+    root.innerHTML='';
+    const nodes=slides.map((s,i)=>{
+      const el=document.createElement('section');
+      el.className='slide '+(s.cls||'');
+      el.innerHTML=s.body + (s.noFoot?'':`<div class="s-foot"><span>Sindmetal Pato Branco · Relatório de Análise</span><span>${i+1} / ${n}</span></div>`);
+      root.appendChild(el); return el;
+    });
+    await new Promise(r=>setTimeout(r,250)); // deixa as imagens dos gráficos pintarem
+    const { jsPDF }=window.jspdf;
+    const doc=new jsPDF({orientation:'landscape', unit:'px', format:[1280,720], hotfixes:['px_scaling']});
+    for(let i=0;i<nodes.length;i++){
+      const canvas=await html2canvas(nodes[i], {scale:2, backgroundColor:null, width:1280, height:720, windowWidth:1280, windowHeight:720, logging:false, useCORS:true});
+      const img=canvas.toDataURL('image/jpeg',0.92);
+      if(i>0) doc.addPage([1280,720],'landscape');
+      doc.addImage(img,'JPEG',0,0,1280,720);
+    }
+    const slug=(c=>c)(_deckCtx()?.periodoTxt||'').replace(/[^0-9a-z]+/gi,'_').replace(/^_|_$/g,'').toLowerCase();
+    doc.save(`relatorio_analise_sindmetal_pb_${slug}.pdf`);
+  } catch(err){
+    console.error('exportPDF', err);
+    alert('Não consegui gerar o PDF agora. Detalhe técnico: '+(err && err.message||err));
+  } finally {
+    root.innerHTML='';
+    if(btn){ btn.disabled=false; btn.textContent=txt; }
   }
-
-  const slug = periodoTxt.replace(/[^0-9a-z]+/gi,'_').replace(/^_|_$/g,'').toLowerCase();
-  doc.save(`relatorio_analise_sindmetal_pb_${slug}.pdf`);
 }
 
 document.getElementById('ftYear').textContent = new Date().getFullYear();
