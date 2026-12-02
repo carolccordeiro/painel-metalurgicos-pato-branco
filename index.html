@@ -1055,6 +1055,7 @@ function onAnoChange(){
     const anos = [...new Set(RAW.map(r=>r.ano))].sort();
     let copt = `<option value="auto">Ano anterior (${parseInt(ano)-1})</option>`;
     anos.filter(a=>a!==ano).forEach(a=>{ copt += `<option value="${a}">${a}</option>`; });
+    copt += `<option value="nenhum">Não comparar</option>`;
     cmp.innerHTML = copt; cmp.value = 'auto';
     grp.style.display = 'flex'; grp2.style.display = 'flex'; grpC.style.display = 'flex';
   } else {
@@ -1087,6 +1088,7 @@ function getFilteredComparacao(){
   if(ano==='todos') return null;
   const sel = document.getElementById('selAnoComp');
   const escolhido = sel ? sel.value : 'auto';
+  if(escolhido==='nenhum') return null;
   const yComp = (escolhido && escolhido!=='auto') ? escolhido : (parseInt(ano)-1).toString();
   if(yComp===ano) return null;
   const atual = getFiltered();
