@@ -1561,9 +1561,11 @@ function notaTecnicaSecoes(c){
   secs.push({h:`5. Detalhamento do último mês (${lMes.toLowerCase()}/${lAno.slice(2)})`, p:p5});
 
   // 6. Leitura técnica e encaminhamento
-  const sinal = totSal>0?'expansão':totSal<0?'retração':'estabilidade';
-  let p6=`Em síntese, o período aponta para um cenário de <b>${sinal}</b> do emprego metalúrgico na base sindical, `;
-  p6 += totSal>0 ? `com o estoque encerrando acima do ponto de partida.` : totSal<0 ? `com o estoque encerrando abaixo do ponto de partida.` : `com o estoque praticamente estável.`;
+  const sinal = totSal>0?'geração líquida de postos':totSal<0?'perda líquida de postos':'estabilidade';
+  let p6=`Em síntese, no fluxo de contratações o período apresenta <b>${sinal}</b> na base sindical, com saldo de ${fmt(totSal)} posto${plural(totSal)}. `;
+  p6 += dEst>0 ? `O estoque de empregos encerrou acima do ponto de partida (${fmt(dEst)}), coerente com o saldo.`
+      : dEst<0 ? `O estoque de empregos, porém, encerrou abaixo do ponto de partida (${fmt(dEst)}): saldo e estoque apontam em direções opostas no período, o que pede cautela na leitura.`
+      : `O estoque de empregos ficou praticamente estável no período.`;
   if(prev){ const pSal=prev.data.reduce((x,r)=>x+r['sal_'+pk],0); p6 += ` A comparação com ${prev.ano} ${totSal>=pSal?'reforça':'relativiza'} esse quadro.`; }
   if(bot.ts<0) p6 += ` Recomenda-se acompanhar de perto o grupamento de ${nmShort(bot.nome)} nos próximos meses.`;
   p6 += ` O monitoramento mensal permanece essencial para antecipar inflexões no ritmo de contratações e preservar o poder de negociação da categoria.`;
