@@ -1122,7 +1122,7 @@ function render(){
     return`<div class="rank-item"><span class="rank-name" title="${r.nome}">${r.nome.replace(/^Fabricação de /i,'')}</span><div class="rank-bar-wrap"><div class="rank-bar" style="width:${p.toFixed(1)}%;background:${cor}"></div></div><span class="rank-val ${r.ts>=0?'pos':'neg'}">${fmt(r.ts)}</span></div>`;
   }).join('');
 
-  const pLabel = ano==='todos'? 'no período completo (jan/2024 a fev/2026)' :
+  const pLabel = ano==='todos'? `no período completo (${data[0].m} a ${data[data.length-1].m})` :
     (mes!=='todos'? `em ${mes.toLowerCase()} de ${ano}` : `no ano de ${ano}`);
 
   document.getElementById('analisesGrid').innerHTML=rankData.map(s=>{
@@ -1625,6 +1625,20 @@ function exportPDF(){
     y = doc.lastAutoTable.finalY + 6;
   }
 
+  // captura um gráfico do painel e insere como painel escuro no PDF
+  function addGrafico(canvasId, titulo){
+    const cv=document.getElementById(canvasId);
+    if(!cv || !cv.width) return;
+    let img; try{ img=cv.toDataURL('image/png',1.0); }catch(e){ return; }
+    const imgW=CW-10, imgH=imgW*(cv.height/cv.width), panelH=imgH+14;
+    garantir(panelH+2);
+    doc.setFillColor(...INK); doc.rect(M, y, CW, panelH, 'F');
+    doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.setTextColor(...DARKMUT);
+    doc.text(titulo.toUpperCase(), M+5, y+7);
+    doc.addImage(img, 'PNG', M+5, y+9, imgW, imgH);
+    y += panelH + 6;
+  }
+
   // ====================== CAPA (escura) ======================
   doc.setFillColor(...INK); doc.rect(0,0,W,H,'F');
   doc.setFont('courier','normal'); doc.setFontSize(9); doc.setTextColor(...DARKMUT);
@@ -1716,26 +1730,38 @@ function exportPDF(){
     {c0:40, columnStyles:{1:{halign:'right',cellWidth:38},2:{halign:'right',cellWidth:42},3:{halign:'right',cellWidth:30},4:{halign:'right',cellWidth:35}}, colorCols:[3], boldRows:[data.length], tintRows:[data.length]}
   );
 
-  // ====================== RELATÓRIO DETALHADO POR MÊS ======================
+  // ====================== PANORAMA GRÁFICO ======================
   novaPagina();
-  eyebrow('Relatório detalhado por mês');
-  tituloSecao('Totais e os oito grupamentos');
-  y += 1;
-  data.forEach(r=>{
-    garantir(70);
-    doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...INK);
-    doc.text(`${r.mes} de ${r.ano}`, M, y); y += 5;
-    const body=[
-      ['Total dos Municípios', fmtN(r.adm_m), fmtN(r.des_m), fmt(r.sal_m), fmtN(r.est_m), fmtPct(variacaoPct(r.sal_m,r.est_m))],
-      ['Total da Indústria de Transformação', fmtN(r.adm_t), fmtN(r.des_t), fmt(r.sal_t), fmtN(r.est_t), fmtPct(variacaoPct(r.sal_t,r.est_t))],
-      ['Total Base Sindicato Metalúrgicos', fmtN(r.adm_b), fmtN(r.des_b), fmt(r.sal_b), fmtN(r.est_b), fmtPct(variacaoPct(r.sal_b,r.est_b))],
-    ];
-    for(const s of SETORES_RELATORIO){ const c=r.cats[s.key]||{a:0,d:0,s:0,e:0}; body.push([s.nome, fmtN(c.a), fmtN(c.d), fmt(c.s), fmtN(c.e), fmtPct(variacaoPct(c.s,c.e))]); }
-    tabela(
-      ['Descrição','Adm','Des','Saldo','Estoque','Var %'], body,
-      {c0:66, columnStyles:{1:{halign:'right',cellWidth:19},2:{halign:'right',cellWidth:22},3:{halign:'right',cellWidth:20},4:{halign:'right',cellWidth:24},5:{halign:'right',cellWidth:23}}, colorCols:[3,5], boldRows:[2], tintRows:[2]}
-    );
-  });
+  eyebrow('Panorama gráfico · '+serLabel);
+  tituloSecao('Admissões, desligamentos, saldo e estoque');
+  y += 2;
+  addGrafico('cAdmDes','Admitidos vs Desligados · mês a mês');
+  addGrafico('cSaldo','Saldo mensal');
+  addGrafico('cEstoque','Estoque de empregos');
+  addGrafico('cYoY','Saldo mensal · comparativo entre anos');
+
+  // ====================== RELATÓRIO DETALHADO POR MÊS (só períodos de até ~1 ano) ======================
+  if(data.length<=13){
+    novaPagina();
+    eyebrow('Relatório detalhado por mês');
+    tituloSecao('Totais e os oito grupamentos');
+    y += 1;
+    data.forEach(r=>{
+      garantir(70);
+      doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...INK);
+      doc.text(`${r.mes} de ${r.ano}`, M, y); y += 5;
+      const body=[
+        ['Total dos Municípios', fmtN(r.adm_m), fmtN(r.des_m), fmt(r.sal_m), fmtN(r.est_m), fmtPct(variacaoPct(r.sal_m,r.est_m))],
+        ['Total da Indústria de Transformação', fmtN(r.adm_t), fmtN(r.des_t), fmt(r.sal_t), fmtN(r.est_t), fmtPct(variacaoPct(r.sal_t,r.est_t))],
+        ['Total Base Sindicato Metalúrgicos', fmtN(r.adm_b), fmtN(r.des_b), fmt(r.sal_b), fmtN(r.est_b), fmtPct(variacaoPct(r.sal_b,r.est_b))],
+      ];
+      for(const s of SETORES_RELATORIO){ const c=r.cats[s.key]||{a:0,d:0,s:0,e:0}; body.push([s.nome, fmtN(c.a), fmtN(c.d), fmt(c.s), fmtN(c.e), fmtPct(variacaoPct(c.s,c.e))]); }
+      tabela(
+        ['Descrição','Adm','Des','Saldo','Estoque','Var %'], body,
+        {c0:66, columnStyles:{1:{halign:'right',cellWidth:19},2:{halign:'right',cellWidth:22},3:{halign:'right',cellWidth:20},4:{halign:'right',cellWidth:24},5:{halign:'right',cellWidth:23}}, colorCols:[3,5], boldRows:[2], tintRows:[2]}
+      );
+    });
+  }
 
   // ====================== ANÁLISE POR SETOR ======================
   novaPagina();
@@ -1743,28 +1769,31 @@ function exportPDF(){
   tituloSecao('Os oito grupamentos, do maior ao menor saldo');
   y += 1;
   setores.forEach((s,idx)=>{
-    garantir(78);
-    doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.setTextColor(...INK3);
-    doc.text(`${idx+1} de ${setores.length}`, M, y); y += 5;
+    garantir(86);
+    doc.setFont('courier','normal'); doc.setFontSize(7.5); doc.setTextColor(...WINE);
+    doc.text(`ANÁLISE POR SETOR · ${idx+1} DE ${setores.length}`, M, y); y += 5.5;
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...INK);
-    const nome=doc.splitTextToSize(s.nome, CW); doc.text(nome, M, y); y += nome.length*5;
-    // número grande + descrição
+    const nome=doc.splitTextToSize(s.nome, CW); doc.text(nome, M, y); y += nome.length*5 + 1;
+    // número grande
     doc.setFont('helvetica','normal'); doc.setFontSize(24); doc.setTextColor(...(s.ts<0?WINE:INK));
     doc.text(fmt(s.ts), M, y+5);
     const nw=doc.getTextWidth(fmt(s.ts));
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...INK3);
-    doc.text(`postos no período`, M+nw+4, y+2);
-    doc.text(`${fmtN(s.ta)} adm · ${fmtN(s.td)} des · estoque ${fmtN(s.le)}`, M+nw+4, y+6);
-    y += 11;
-    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...INK2);
-    const dl=doc.splitTextToSize(s.desc, CW); doc.text(dl, M, y); y += dl.length*3.6 + 4;
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...INK3);
+    doc.text('postos no período', M+nw+5, y+4);
+    y += 12;
+    // análise interpretativa (igual aos cards do painel) + descrição
+    const tendVerb=s.ts>0?'saldo positivo':s.ts<0?'saldo negativo':'saldo neutro';
+    const tendAdj=s.ts>0?'crescimento':s.ts<0?'retração':'estabilidade';
+    paragrafo(`O grupamento registrou ${tendVerb} de ${fmt(s.ts)} posto${Math.abs(s.ts)!==1?'s':''} no período, com ${fmtN(s.ta)} admissões e ${fmtN(s.td)} desligamentos, encerrando com estoque de ${fmtN(s.le)} trabalhadores (${tendAdj} no nível de emprego).`, INK, 8.5);
+    paragrafo(s.desc, INK3, 8);
     // diagnóstico interpretativo do setor
     const _serie=data.map(r=>r.cats[s.key]?.s||0);
     const _pos=_serie.filter(v=>v>0).length;
     const _ult3=_serie.slice(-3).reduce((a,b)=>a+b,0);
     const _diag=`${_pos} de ${_serie.length} ${_serie.length===1?'mês':'meses'} com saldo positivo. ${s.ts>0?'Grupamento em expansão no período':s.ts<0?'Grupamento em retração no período':'Grupamento estável no período'}${_serie.length>=3 ? (_ult3<0?', com recuo nos últimos meses (ponto de atenção).':'.') : '.'}`;
     diagnostico(_diag);
-    // tabela mensal do setor
+    // tabela mensal do setor (só períodos de até ~1 ano; em períodos longos a tabela viraria dezenas de linhas)
+    if(data.length<=13)
     tabela(
       ['Mês','Admissões','Desligamentos','Saldo','Estoque'],
       data.map(r=>{ const c=r.cats[s.key]||{a:0,d:0,s:0,e:0}; return [`${r.mes}/${r.ano.slice(2)}`, fmtN(c.a), fmtN(c.d), fmt(c.s), fmtN(c.e)]; })
