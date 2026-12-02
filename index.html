@@ -1569,6 +1569,8 @@ function notaTecnicaSecoes(c){
   p6 += ` O monitoramento mensal permanece essencial para antecipar inflexões no ritmo de contratações e preservar o poder de negociação da categoria.`;
   secs.push({h:'6. Leitura técnica e encaminhamento', p:p6});
 
+  // renumera sequencialmente (ex.: sem comparação, não pula do 2 para o 4)
+  secs.forEach((x,i)=>{ x.h = x.h.replace(/^\d+\.\s*/, (i+1)+'. '); });
   return secs;
 }
 
