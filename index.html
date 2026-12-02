@@ -859,6 +859,10 @@
       <label>Até</label>
       <select id="selMesFim" onchange="render()"></select>
     </div>
+    <div class="control-group" id="grpAnoComp" style="display:none">
+      <label>Comparar com</label>
+      <select id="selAnoComp" onchange="render()"></select>
+    </div>
   </div>
 
   <section style="margin-bottom: 28px">
@@ -1001,16 +1005,23 @@ function onAnoChange(){
   const ano = document.getElementById('selAno').value;
   const grp = document.getElementById('grpMes');
   const grp2 = document.getElementById('grpMes2');
+  const grpC = document.getElementById('grpAnoComp');
   const ini = document.getElementById('selMesIni');
   const fim = document.getElementById('selMesFim');
+  const cmp = document.getElementById('selAnoComp');
   if(ano !== 'todos'){
     const meses = MESES[ano] || [];
     const opts = meses.map(m=>`<option value="${m}">${m}</option>`).join('');
     ini.innerHTML = opts; fim.innerHTML = opts;
     if(meses.length){ ini.value = meses[0]; fim.value = meses[meses.length-1]; }
-    grp.style.display = 'flex'; grp2.style.display = 'flex';
+    // "Comparar com": ano anterior (auto) + demais anos disponíveis, exceto o principal
+    const anos = [...new Set(RAW.map(r=>r.ano))].sort();
+    let copt = `<option value="auto">Ano anterior (${parseInt(ano)-1})</option>`;
+    anos.filter(a=>a!==ano).forEach(a=>{ copt += `<option value="${a}">${a}</option>`; });
+    cmp.innerHTML = copt; cmp.value = 'auto';
+    grp.style.display = 'flex'; grp2.style.display = 'flex'; grpC.style.display = 'flex';
   } else {
-    grp.style.display = 'none'; grp2.style.display = 'none';
+    grp.style.display = 'none'; grp2.style.display = 'none'; grpC.style.display = 'none';
   }
   render();
 }
@@ -1031,18 +1042,24 @@ function getFiltered(){
   return data;
 }
 
-// Dados do mesmo intervalo de meses do ano anterior (para comparação entre anos).
-// Retorna null quando não há ano específico selecionado ou não há dados do ano anterior.
-function getFilteredAnoAnterior(){
+// Dados do mesmo intervalo de meses do ano escolhido em "Comparar com"
+// (ou do ano anterior, se 'auto'). Usado na comparação entre anos.
+// Retorna null quando não há ano específico selecionado ou não há dados do ano de comparação.
+function getFilteredComparacao(){
   const ano = document.getElementById('selAno').value;
   if(ano==='todos') return null;
-  const yPrev = (parseInt(ano)-1).toString();
+  const sel = document.getElementById('selAnoComp');
+  const escolhido = sel ? sel.value : 'auto';
+  const yComp = (escolhido && escolhido!=='auto') ? escolhido : (parseInt(ano)-1).toString();
+  if(yComp===ano) return null;
   const atual = getFiltered();
   const meses = atual.map(r=>r.mes);
-  const prev = RAW.filter(r=>r.ano===yPrev && meses.includes(r.mes))
+  const prev = RAW.filter(r=>r.ano===yComp && meses.includes(r.mes))
                   .sort((x,z)=>MES_ORDEM.indexOf(x.mes)-MES_ORDEM.indexOf(z.mes));
-  return prev.length ? {ano:yPrev, data:prev} : null;
+  return prev.length ? {ano:yComp, data:prev} : null;
 }
+// alias retrocompatível
+function getFilteredAnoAnterior(){ return getFilteredComparacao(); }
 
 function render(){
   const data = getFiltered();
@@ -1387,16 +1404,11 @@ function analiseGeralParagrafos(data, pk, serLabel, periodoTxt){
   const plural=v=>Math.abs(v)!==1?'s':'';
   // comparativo com ano anterior (só quando o período é de um único ano)
   let compTxt='';
-  const anos=[...new Set(data.map(r=>r.ano))];
-  if(anos.length===1){
-    const yPrev=(parseInt(anos[0])-1).toString();
-    const meses=data.map(r=>r.mes);
-    const prev=RAW.filter(r=>r.ano===yPrev && meses.includes(r.mes));
-    if(prev.length){
-      const pSal=prev.reduce((a,r)=>a+r['sal_'+pk],0);
-      const d=totSal-pSal;
-      compTxt=` Frente a ${yPrev}, o saldo ${d>=0?'avançou':'recuou'} ${fmtN(Math.abs(d))} posto${plural(d)} no mesmo intervalo.`;
-    }
+  const cmp = (typeof getFilteredComparacao==='function') ? getFilteredComparacao() : null;
+  if(cmp){
+    const pSal=cmp.data.reduce((a,r)=>a+r['sal_'+pk],0);
+    const d=totSal-pSal;
+    compTxt=` Frente a ${cmp.ano}, o saldo ${d>=0?'avançou':'recuou'} ${fmtN(Math.abs(d))} posto${plural(d)} no mesmo intervalo.`;
   }
   const p1=`No período (${periodoTxt}), a série ${serLabel} somou saldo de ${fmt(totSal)} posto${plural(totSal)} de trabalho, resultado de ${fmtN(totAdm)} admissões e ${fmtN(totDes)} desligamentos. O estoque passou de ${fmtN(firstEst)} para ${fmtN(lastEst)} trabalhadores, e ${saldoPos} dos ${n} ${n===1?'mês':'meses'} fecharam com saldo positivo.`;
   const p2 = n>=2
