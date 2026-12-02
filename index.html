@@ -145,7 +145,7 @@
   .guia-card {
     background: var(--surface); color: var(--ink);
     width: 100%; max-width: 680px; border-radius: var(--radius-lg);
-    box-shadow: 0 24px 70px rgba(26,26,26,0.35);
+    border: 1px solid var(--border);
     overflow: hidden; animation: guiaUp .25s var(--ease,ease);
   }
   @keyframes guiaUp { from { transform: translateY(14px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
@@ -1900,9 +1900,9 @@ async function carregar(){
   } catch(e){
     console.error('Erro carregando dados.json:', e);
     document.querySelector('main.container').insertAdjacentHTML('afterbegin',
-      `<div style="padding:24px;background:#f4e0dc;border:1px solid #A63424;border-radius:4px;color:#A63424;font-family:Inter,sans-serif;margin-bottom:24px">
-       <strong>Falha ao carregar dados.</strong><br>Verifique a conexão ou recarregue em alguns instantes.
-       <br><small style="font-family:'Courier Prime',monospace">${e.message}</small></div>`);
+      `<div style="padding:22px;background:rgba(166,52,36,0.12);border:1px solid #A63424;border-left:3px solid #A63424;color:#F7F6F3;font-family:var(--sans);margin-bottom:24px">
+       <strong style="color:#C24632">Falha ao carregar os dados.</strong><br>Verifique a conexão ou recarregue em alguns instantes.
+       <br><small style="font-family:var(--mono);color:rgba(247,246,243,0.6)">${e.message}</small></div>`);
   }
 }
 carregar();
