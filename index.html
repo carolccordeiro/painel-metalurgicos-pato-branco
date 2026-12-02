@@ -264,6 +264,12 @@
     padding-bottom: 10px;
   }
   .hero-say b { color: #fff; font-weight: 600; }
+  .hero-comp { font-family: var(--sans); font-size: 17px; font-weight: 300;
+    color: rgba(247,246,243,0.82); margin-top: 20px; }
+  .hero-comp b { color: #fff; font-weight: 600; }
+  .hero-comp b.neg { color: var(--wine-mid); }
+  .hero-comp b.pos { color: var(--pos); }
+  .hero-comp span { color: rgba(247,246,243,0.55); }
   .hero-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -526,6 +532,10 @@
   }
   .hm-cell:hover { transform: scale(1.06); z-index: 2; position: relative; }
   .hm-cell.empty { background: var(--surface2); color: var(--ink4); }
+  /* permite o heatmap rolar na horizontal no celular, sem empurrar a página */
+  .card { min-width: 0; }
+  .hm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .hm-scroll .hm-header, .hm-scroll .heatmap { min-width: 540px; }
   .hm-header { display: flex; gap: 4px; padding-left: 46px; margin-bottom: 6px; }
   .hm-header span {
     flex: 1;
@@ -916,11 +926,13 @@
       <div class="card full">
         <h3>Mapa de Calor · Saldo Mensal</h3>
         <p class="card-sub">Intensidade do saldo em cada mês ao longo dos anos</p>
-        <div class="hm-header">
-          <span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span>
-          <span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span>
+        <div class="hm-scroll">
+          <div class="hm-header">
+            <span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span>
+            <span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
         </div>
-        <div class="heatmap" id="heatmap"></div>
         <div style="display:flex;align-items:center;gap:14px;margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px">
           <span>Saldo:</span>
           <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:14px;background:#A63424;display:inline-block;border-radius:2px"></span>Negativo</span>
@@ -1122,17 +1134,33 @@ function render(){
 
   // HERO (saldo em destaque)
   const firstEst = est[0]||lastEst;
+  const cmp = getFilteredComparacao();
+  const pctTxt = v => ((v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%');
+  let dSal=null, vSal=null, compLine='', tilesExtra='';
+  if(cmp){
+    const pSal = cmp.data.reduce((a,r)=>a+r['sal_'+pk],0);
+    dSal = totSal - pSal;
+    vSal = pSal===0 ? 0 : (totSal-pSal)/Math.abs(pSal);
+    compLine = `<div class="hero-comp">Frente a <b>${cmp.ano}</b> (mesmos meses): <b class="${dSal<0?'neg':'pos'}">${fmt(dSal)} postos</b> no saldo <span>(${pctTxt(vSal)})</span></div>`;
+    tilesExtra = `
+      <div class="hero-stat"><div class="hs-val ${dSal<0?'neg':''}">${fmt(dSal)}</div><div class="hs-lbl">Saldo vs ${cmp.ano} · mesmos meses</div></div>
+      <div class="hero-stat"><div class="hs-val ${vSal<0?'neg':''}">${pctTxt(vSal)}</div><div class="hs-lbl">Variação do saldo vs ${cmp.ano}</div></div>`;
+  } else {
+    tilesExtra = `
+      <div class="hero-stat"><div class="hs-val">${fmt(sal[bestIdx])}</div><div class="hs-lbl">Melhor mês · ${data[bestIdx].mes.toLowerCase()}/${data[bestIdx].ano.slice(2)}</div></div>
+      <div class="hero-stat"><div class="hs-val ${sal[worstIdx]<0?'neg':''}">${fmt(sal[worstIdx])}</div><div class="hs-lbl">Pior mês · ${data[worstIdx].mes.toLowerCase()}/${data[worstIdx].ano.slice(2)}</div></div>`;
+  }
   document.getElementById('heroBox').innerHTML = `
     <div class="hero-eyebrow"><b>${serLabel}</b> · ${periodoTxt}</div>
     <div class="hero-top">
       <div class="hero-num ${totSal>=0?'pos':''}">${fmt(totSal)}</div>
       <div class="hero-say">postos de trabalho no saldo do período, resultado de <b>${fmtN(totAdm)}</b> admissões e <b>${fmtN(totDes)}</b> desligamentos.</div>
     </div>
+    ${compLine}
     <div class="hero-strip">
       <div class="hero-stat"><div class="hs-val">${fmtN(firstEst)} → ${fmtN(lastEst)}</div><div class="hs-lbl">Estoque no período</div></div>
       <div class="hero-stat"><div class="hs-val">${saldoPos} de ${data.length}</div><div class="hs-lbl">Meses com saldo positivo</div></div>
-      <div class="hero-stat"><div class="hs-val">${fmt(sal[bestIdx])}</div><div class="hs-lbl">Melhor mês · ${data[bestIdx].mes.toLowerCase()}/${data[bestIdx].ano.slice(2)}</div></div>
-      <div class="hero-stat"><div class="hs-val ${sal[worstIdx]<0?'neg':''}">${fmt(sal[worstIdx])}</div><div class="hs-lbl">Pior mês · ${data[worstIdx].mes.toLowerCase()}/${data[worstIdx].ano.slice(2)}</div></div>
+      ${tilesExtra}
     </div>
   `;
 
@@ -1832,8 +1860,8 @@ async function exportPDF(){
     const { jsPDF }=window.jspdf;
     const doc=new jsPDF({orientation:'landscape', unit:'px', format:[1280,720], hotfixes:['px_scaling']});
     for(let i=0;i<nodes.length;i++){
-      const canvas=await html2canvas(nodes[i], {scale:2, backgroundColor:null, width:1280, height:720, windowWidth:1280, windowHeight:720, logging:false, useCORS:true});
-      const img=canvas.toDataURL('image/jpeg',0.92);
+      const canvas=await html2canvas(nodes[i], {scale:1.7, backgroundColor:null, width:1280, height:720, windowWidth:1280, windowHeight:720, logging:false, useCORS:true});
+      const img=canvas.toDataURL('image/jpeg',0.84);
       if(i>0) doc.addPage([1280,720],'landscape');
       doc.addImage(img,'JPEG',0,0,1280,720);
     }
@@ -1861,7 +1889,14 @@ async function carregar(){
     MESES = d.meses_por_ano;
     const last = RAW[RAW.length-1];
     document.getElementById('ftUpdated').textContent = `Última atualização: ${last.mes}/${last.ano}`;
-    render();
+    // Abre já no último ano disponível (mais relevante que a série inteira)
+    const selAno = document.getElementById('selAno');
+    if([...selAno.options].some(o=>o.value===last.ano)){
+      selAno.value = last.ano;
+      onAnoChange();
+    } else {
+      render();
+    }
   } catch(e){
     console.error('Erro carregando dados.json:', e);
     document.querySelector('main.container').insertAdjacentHTML('afterbegin',
@@ -1898,7 +1933,9 @@ carregar();
           <p>Use os seletores no topo da página:</p>
           <div class="guia-defs">
             <div><b>Série</b> &nbsp;Base Sindicato (os 8 setores da metalurgia), Indústria de Transformação ou Total dos Municípios.</div>
-            <div><b>Ano / Mês</b> &nbsp;um mês específico, um ano inteiro, ou tudo desde 2024.</div>
+            <div><b>Ano</b> &nbsp;um ano específico, ou tudo desde 2024.</div>
+            <div><b>De / Até</b> &nbsp;o intervalo de meses que você quer analisar (ex.: janeiro a outubro).</div>
+            <div><b>Comparar com</b> &nbsp;escolhe o ano de comparação; o relatório em PDF traz o mesmo período dos dois anos lado a lado.</div>
           </div>
         </div>
       </div>
